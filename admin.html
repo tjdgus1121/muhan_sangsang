@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>무한상상실 예약 관리</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%2317695a%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>무한상상실 예약 관리</h1>
+      <p class="lead" id="who">선생님 계정으로 로그인하세요.</p>
+    </div>
+    <div class="top-actions">
+      <a class="quiet-link" href="index.html">학생 화면</a>
+      <button type="button" class="btn ghost small" id="signOut" hidden>로그아웃</button>
+    </div>
+  </header>
+
+  <p class="banner demo" id="demoBanner" hidden>체험 모드: 로그인 없이 관리 화면을 써 볼 수 있습니다. 바꾼 내용은 이 브라우저에만 저장됩니다.</p>
+  <p class="banner error" id="adminError" role="alert" hidden></p>
+
+  <!-- 로그인 -->
+  <section class="login" id="loginView" hidden>
+    <p id="loginText">관리자로 등록된 Google 계정으로 로그인해야 합니다.</p>
+    <button type="button" class="btn primary" id="signIn">Google 계정으로 로그인</button>
+  </section>
+
+  <!-- 관리 -->
+  <div id="adminView" hidden>
+    <p class="banner notice" id="unsavedBanner" hidden>아직 예약 설정을 저장하지 않았습니다. ‘예약 가능 시간’에서 확인하고 저장해야 학생들이 예약할 수 있습니다.</p>
+
+    <div class="tabs" role="tablist" aria-label="관리 메뉴">
+      <button type="button" role="tab" id="tab-pending" aria-controls="panel-pending" aria-selected="true">승인 요청 <span class="count" id="pendingCount">0</span></button>
+      <button type="button" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false" tabindex="-1">예약 현황</button>
+      <button type="button" role="tab" id="tab-hours" aria-controls="panel-hours" aria-selected="false" tabindex="-1">예약 가능 시간</button>
+      <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">기본 설정</button>
+    </div>
+
+    <!-- 승인 요청 -->
+    <section class="panel" id="panel-pending" role="tabpanel" aria-labelledby="tab-pending">
+      <h2>방과후 승인 요청</h2>
+      <p class="hint">승인하면 학생 화면에 ‘승인됨’으로 바뀝니다. 반려하면 그 칸은 다시 비고, 적은 사유가 학생에게 보입니다.</p>
+      <ul class="request-list" id="pendingList"></ul>
+    </section>
+
+    <!-- 예약 현황 -->
+    <section class="panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+      <h2>예약 현황</h2>
+      <form class="range" id="rangeForm">
+        <div class="field">
+          <label for="rFrom">시작 날짜</label>
+          <input type="date" id="rFrom" required>
+        </div>
+        <div class="field">
+          <label for="rTo">끝 날짜</label>
+          <input type="date" id="rTo" required>
+        </div>
+        <button type="submit" class="btn primary">불러오기</button>
+        <label class="check"><input type="checkbox" id="rAll"> 취소·반려도 보기</label>
+        <button type="button" class="btn ghost" id="csvBtn" disabled>엑셀용 CSV 받기</button>
+      </form>
+      <p class="hint" id="listSummary"></p>
+      <div class="table-wrap">
+        <table class="list-table">
+          <thead>
+            <tr><th scope="col">날짜</th><th scope="col">교시</th><th scope="col">상태</th><th scope="col">동아리·모둠</th><th scope="col">이름</th><th scope="col">학번</th><th scope="col">인원</th><th scope="col">목적</th><th scope="col"><span class="sr-only">관리</span></th></tr>
+          </thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 예약 가능 시간 -->
+    <section class="panel" id="panel-hours" role="tabpanel" aria-labelledby="tab-hours" hidden>
+      <h2>요일별 예약 가능 시간</h2>
+      <p class="hint">칸을 눌러 가능·불가를 바꾼 뒤 저장하세요. 무한상상실에 수업이 있는 시간은 ‘불가’로 두면 됩니다.</p>
+      <div class="table-wrap">
+        <table class="hours" id="hoursTable"></table>
+      </div>
+      <div class="actions left">
+        <button type="button" class="btn ghost" id="allOn">모두 가능</button>
+        <button type="button" class="btn ghost" id="allOff">모두 불가</button>
+        <button type="button" class="btn primary" id="saveHours">저장</button>
+        <span class="save-state" id="hoursState" role="status"></span>
+      </div>
+
+      <h2 class="section-gap">특정 날짜 막기</h2>
+      <p class="hint">시험, 행사, 공사처럼 그날만 못 쓰는 시간을 막습니다. 이미 들어온 예약은 지워지지 않으니 필요하면 예약 현황에서 취소하세요.</p>
+      <form class="block-form" id="blockForm" novalidate>
+        <div class="field">
+          <label for="bDate">날짜</label>
+          <input type="date" id="bDate" required>
+        </div>
+        <fieldset class="field periods">
+          <legend>막을 시간</legend>
+          <label class="check"><input type="checkbox" id="bAll"> 하루 전체</label>
+          <div class="period-checks" id="bPeriods"></div>
+        </fieldset>
+        <div class="field">
+          <label for="bReason">사유 <span class="optional">(학생에게 보임)</span></label>
+          <input id="bReason" maxlength="20" placeholder="예: 중간고사">
+        </div>
+        <p class="form-error" id="blockError" role="alert"></p>
+        <div class="actions left"><button type="submit" class="btn primary">막기 추가</button></div>
+      </form>
+      <ul class="block-list" id="blockList"></ul>
+    </section>
+
+    <!-- 기본 설정 -->
+    <section class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <h2>기본 설정</h2>
+      <form id="settingsForm" novalidate>
+        <div class="field">
+          <label for="sNotice">공지 <span class="optional">(학생 화면 맨 위에 보임, 비우면 숨김)</span></label>
+          <textarea id="sNotice" rows="2" maxlength="300"></textarea>
+        </div>
+        <div class="field">
+          <label for="sRules">이용 에티켓 <span class="optional">(한 줄에 하나, 학생 화면 첫 팝업과 예약할 때 보임)</span></label>
+          <textarea id="sRules" rows="6" maxlength="800"></textarea>
+        </div>
+        <div class="field-row three">
+          <div class="field">
+            <label for="sAhead">며칠 뒤까지 예약 가능</label>
+            <input type="number" id="sAhead" min="1" max="60" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="sLimit">한 모둠 주간 예약 한도</label>
+            <input type="number" id="sLimit" min="0" max="20" inputmode="numeric" aria-describedby="limitHint">
+            <p class="field-hint" id="limitHint">0이면 제한 없음</p>
+          </div>
+        </div>
+        <fieldset class="field">
+          <legend>교시 시각</legend>
+          <div class="times" id="sTimes"></div>
+        </fieldset>
+        <p class="form-error" id="settingsError" role="alert"></p>
+        <div class="actions left">
+          <button type="submit" class="btn primary">저장</button>
+          <span class="save-state" id="settingsState" role="status"></span>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+
+<!-- 반려 사유 -->
+<dialog class="sheet" id="decideDialog" aria-labelledby="decideTitle">
+  <form id="decideForm" novalidate>
+    <h2 id="decideTitle">처리</h2>
+    <p class="slot-line" id="decideSlot"></p>
+    <div class="field">
+      <label for="dNote">학생에게 남길 말 <span class="optional">(선택)</span></label>
+      <input id="dNote" maxlength="40">
+    </div>
+    <p class="form-error" id="decideError" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>닫기</button>
+      <button type="submit" class="btn primary" id="decideSubmit">확인</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무한상상실 예약</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%2317695a%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>무한상상실 예약</h1>
+      <p class="lead">비어 있는 칸을 눌러 예약하세요.</p>
+    </div>
+    <nav class="top-links" aria-label="바로 가기">
+      <button type="button" class="quiet-link" id="openGuide">이용 에티켓</button>
+      <a class="quiet-link" href="admin.html">선생님 관리</a>
+    </nav>
+  </header>
+
+  <p class="banner demo" id="demoBanner" hidden>체험 모드: Firebase에 연결하기 전이라 예약이 이 브라우저에만 저장됩니다.</p>
+  <p class="banner notice" id="notice" hidden></p>
+  <p class="banner error" id="loadError" role="alert" hidden></p>
+
+  <section class="board" aria-labelledby="weekLabel">
+    <div class="week-bar">
+      <div class="week-title">
+        <h2 id="weekLabel" aria-live="polite">-</h2>
+        <span class="week-sub" id="weekSub"></span>
+      </div>
+      <div class="week-nav">
+        <button type="button" class="btn ghost" id="thisWeek">이번 주</button>
+        <div class="seg" role="group" aria-label="주 이동">
+          <button type="button" class="btn icon" id="prevWeek" aria-label="이전 주">‹</button>
+          <button type="button" class="btn icon" id="nextWeek" aria-label="다음 주">›</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-tabs" id="dayTabs" role="tablist" aria-label="요일 고르기"></div>
+
+    <div class="grid-wrap">
+      <table class="grid" id="grid" data-day="1">
+        <caption class="sr-only">요일과 교시별 무한상상실 예약 현황</caption>
+        <thead><tr id="gridHead"></tr></thead>
+        <tbody id="gridBody"></tbody>
+      </table>
+    </div>
+
+    <ul class="legend" aria-label="칸 모양 안내">
+      <li><span class="swatch open"></span>예약 가능</li>
+      <li><span class="swatch taken"></span>예약됨</li>
+      <li><span class="swatch pending"></span>승인 대기</li>
+      <li><span class="swatch closed"></span>예약 불가·지난 시간</li>
+      <li class="legend-note">방과후는 선생님이 승인하면 확정됩니다</li>
+    </ul>
+  </section>
+
+  <section class="mine" aria-labelledby="mineTitle">
+    <h2 id="mineTitle">이 기기에서 한 예약</h2>
+    <p class="hint">다른 기기에서 한 예약도 표에서 그 칸을 누르면 비밀번호로 취소할 수 있습니다.</p>
+    <ul class="mine-list" id="mineList"></ul>
+  </section>
+</div>
+
+<!-- 예약하기 -->
+<dialog class="sheet" id="bookDialog" aria-labelledby="bookTitle">
+  <form id="bookForm" novalidate>
+    <h2 id="bookTitle">예약하기</h2>
+    <p class="slot-line" id="bookSlot"></p>
+    <p class="note after-note" id="afterNote" hidden>방과후는 바로 확정되지 않습니다. 선생님이 승인하면 ‘승인됨’으로 바뀝니다.</p>
+
+    <div class="field">
+      <label for="fGroup">동아리·모둠 이름</label>
+      <input id="fGroup" name="group" maxlength="20" autocomplete="off" required aria-describedby="eGroup">
+      <p class="field-error" id="eGroup"></p>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="fName">대표 학생 이름</label>
+        <input id="fName" name="name" maxlength="10" autocomplete="off" required aria-describedby="eName">
+        <p class="field-error" id="eName"></p>
+      </div>
+      <div class="field">
+        <label for="fId">학번</label>
+        <input id="fId" name="studentId" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="예: 20315" required aria-describedby="eId">
+        <p class="field-error" id="eId"></p>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="fPeople">사용 인원</label>
+        <input id="fPeople" name="people" type="number" inputmode="numeric" min="1" max="40" value="1" required aria-describedby="ePeople">
+        <p class="field-error" id="ePeople"></p>
+      </div>
+      <div class="field">
+        <label for="fPin">취소용 비밀번호</label>
+        <input id="fPin" name="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" required aria-describedby="ePin pinHint">
+        <p class="field-hint" id="pinHint">예약을 취소할 때 필요합니다.</p>
+        <p class="field-error" id="ePin"></p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fPurpose">사용 목적 <span class="optional">(선택)</span></label>
+      <input id="fPurpose" name="purpose" maxlength="60" autocomplete="off" placeholder="예: 3D 프린터로 부품 출력">
+    </div>
+
+    <div class="rules-box">
+      <div class="rules-head">
+        <p class="rules-title" id="rulesTitle">이용 에티켓</p>
+        <button type="button" class="link-btn" id="rulesOpen">다시 보기</button>
+      </div>
+      <label class="check"><input type="checkbox" id="fAgree"> 이용 에티켓을 읽었고 지키겠습니다</label>
+      <p class="field-error" id="eAgree"></p>
+    </div>
+
+    <p class="form-error" id="bookError" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>닫기</button>
+      <button type="submit" class="btn primary" id="bookSubmit">예약하기</button>
+    </div>
+  </form>
+  <div class="done" id="bookDone" hidden>
+    <h2 id="doneTitle">예약했습니다</h2>
+    <p class="slot-line" id="doneSlot"></p>
+    <p id="doneText"></p>
+    <div class="actions"><button type="button" class="btn primary" data-close>확인</button></div>
+  </div>
+</dialog>
+
+<!-- 예약 보기·취소 -->
+<dialog class="sheet" id="viewDialog" aria-labelledby="viewTitle">
+  <h2 id="viewTitle">예약 정보</h2>
+  <p class="slot-line" id="viewSlot"></p>
+  <dl class="info" id="viewInfo"></dl>
+  <form id="cancelForm" class="cancel-box" novalidate>
+    <label for="fCancelPin">예약할 때 정한 비밀번호</label>
+    <div class="inline">
+      <input id="fCancelPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-describedby="cancelError">
+      <button type="submit" class="btn danger" id="cancelSubmit">예약 취소</button>
+    </div>
+    <p class="form-error" id="cancelError" role="alert"></p>
+  </form>
+  <div class="actions"><button type="button" class="btn ghost" data-close>닫기</button></div>
+</dialog>
+
+<!-- 이용 에티켓 -->
+<dialog class="sheet guide" id="guideDialog" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">무한상상실 이용 에티켓</h2>
+  <p class="guide-lead">여러 모둠이 함께 쓰는 공간이에요. 예약하기 전에 꼭 읽어 주세요.</p>
+  <ol class="guide-list" id="guideList"></ol>
+  <div class="actions guide-actions">
+    <label class="check skip" id="guideSkipWrap"><input type="checkbox" id="guideSkip"> 오늘 하루 보지 않기</label>
+    <button type="button" class="btn primary" id="guideOk">확인했어요</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
