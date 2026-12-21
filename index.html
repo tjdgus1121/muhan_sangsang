@@ -74,10 +74,43 @@
     <p class="slot-line" id="bookSlot"></p>
     <p class="note after-note" id="afterNote" hidden>방과후는 바로 확정되지 않습니다. 선생님이 승인하면 ‘승인됨’으로 바뀝니다.</p>
 
-    <div class="field">
-      <label for="fGroup">동아리·모둠 이름</label>
-      <input id="fGroup" name="group" maxlength="20" autocomplete="off" required aria-describedby="eGroup">
-      <p class="field-error" id="eGroup"></p>
+    <div id="groupFields">
+      <div class="field">
+        <label for="fGroupType">예약 구분</label>
+        <select id="fGroupType" name="groupType" required aria-describedby="eGroupType">
+          <option value="" selected disabled>반 또는 동아리를 골라 주세요</option>
+          <option value="class">반</option>
+          <option value="club">동아리</option>
+        </select>
+        <p class="field-error" id="eGroupType"></p>
+      </div>
+      <div class="field" id="classField" hidden>
+        <label for="fClass">학급</label>
+        <select id="fClass" name="group" disabled required aria-describedby="eClass">
+          <option value="" selected disabled>학급을 골라 주세요</option>
+          <optgroup label="1학년">
+            <option>1학년 1반</option>
+            <option>1학년 2반</option>
+            <option>1학년 3반</option>
+          </optgroup>
+          <optgroup label="2학년">
+            <option>2학년 1반</option>
+            <option>2학년 2반</option>
+            <option>2학년 3반</option>
+          </optgroup>
+          <optgroup label="3학년">
+            <option>3학년 1반</option>
+            <option>3학년 2반</option>
+            <option>3학년 3반</option>
+          </optgroup>
+        </select>
+        <p class="field-error" id="eClass"></p>
+      </div>
+      <div class="field" id="clubField" hidden>
+        <label for="fClub">동아리 이름</label>
+        <input id="fClub" name="group" maxlength="20" autocomplete="off" disabled required aria-describedby="eClub">
+        <p class="field-error" id="eClub"></p>
+      </div>
     </div>
     <div class="field-row">
       <div class="field">
