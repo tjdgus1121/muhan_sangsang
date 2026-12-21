@@ -49,6 +49,7 @@
     $('mineList').addEventListener('click', onMineClick);
 
     document.querySelectorAll('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+    $('groupTypeField').addEventListener('change', updateGroupFields);
     $('bookForm').addEventListener('submit', onBookSubmit);
     $('openGuide').addEventListener('click', () => openGuide(false));
     $('rulesOpen').addEventListener('click', () => openGuide(true));
@@ -232,14 +233,23 @@
     $('rulesTitle').textContent = '이용 에티켓 ' + ruleLines().length + '가지';
     // 공용 기기에서 앞 학생의 이름·학번이 남지 않게 매번 비운다
     $('bookForm').reset();
+    updateGroupFields();
     clearErrors();
     $('bookDialog').showModal();
-    $('fGroup').focus();
+    $('fGroupClass').focus();
   }
 
-  function clearErrors() {
-    document.querySelectorAll('#bookForm .field-error, #bookError').forEach(el => { el.textContent = ''; });
-    document.querySelectorAll('#bookForm [aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  function updateGroupFields() {
+    const type = $('bookForm').elements.groupType.value;
+    $('classField').hidden = $('fClass').disabled = type !== 'class';
+    $('clubField').hidden = $('fClub').disabled = type !== 'club';
+    clearErrors($('groupFields'));
+    $('bookError').textContent = '';
+  }
+
+  function clearErrors(scope = $('bookForm')) {
+    scope.querySelectorAll('.field-error, #bookError').forEach(el => { el.textContent = ''; });
+    scope.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
   }
 
   function fieldError(inputId, errId, msg) {
@@ -249,8 +259,10 @@
 
   function readForm() {
     clearErrors();
+    const groupType = $('bookForm').elements.groupType.value;
+    const groupField = groupType === 'class' ? $('fClass') : $('fClub');
     const v = {
-      group: $('fGroup').value.trim(),
+      group: groupType ? groupField.value.trim() : '',
       name: $('fName').value.trim(),
       studentId: $('fId').value.trim(),
       people: Number($('fPeople').value),
@@ -259,7 +271,9 @@
     };
     let first = null;
     const bad = (input, err, msg) => { fieldError(input, err, msg); if (!first) first = input || 'fAgree'; };
-    if (!v.group) bad('fGroup', 'eGroup', '동아리나 모둠 이름을 적어 주세요.');
+    if (!groupType) bad('fGroupClass', 'eGroupType', '반 또는 동아리를 골라 주세요.');
+    else if (!v.group && groupType === 'class') bad('fClass', 'eClass', '학급을 골라 주세요.');
+    else if (!v.group) bad('fClub', 'eClub', '동아리 이름을 적어 주세요.');
     if (!/^[가-힣a-zA-Z ]{2,10}$/.test(v.name)) bad('fName', 'eName', '이름을 2~10글자로 적어 주세요.');
     if (!/^\d{4,6}$/.test(v.studentId)) bad('fId', 'eId', '학번은 숫자 4~6자리입니다.');
     if (!Number.isInteger(v.people) || v.people < 1 || v.people > 40) bad('fPeople', 'ePeople', '1~40명 사이로 적어 주세요.');
