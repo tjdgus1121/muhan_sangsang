@@ -48,8 +48,8 @@ h1 { font-size: 28px; line-height: 1.25; font-weight: 700; }
 button.quiet-link { border: none; background: none; cursor: pointer; }
 .top-links { display: flex; align-items: center; gap: 4px; }
 
-.reservation-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .98fr); min-height: 248px; margin-bottom: 24px; overflow: hidden; border-radius: 24px; background: #1b2c40; color: #fff; box-shadow: 0 12px 30px rgba(25, 40, 58, .16); }
-.hero-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 32px clamp(24px, 4.4vw, 56px); background: linear-gradient(140deg, #1b2c40 35%, #273f58); }
+.reservation-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .98fr); min-height: 224px; margin-bottom: 24px; overflow: hidden; border-radius: 24px; background: #1b2c40; color: #fff; box-shadow: 0 12px 30px rgba(25, 40, 58, .16); }
+.hero-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 26px clamp(24px, 4.4vw, 56px); background: linear-gradient(140deg, #1b2c40 35%, #273f58); }
 .hero-copy::before { content: ""; width: 36px; height: 2px; margin-bottom: 16px; border-radius: 2px; background: #e5c5a6; }
 .reservation-hero h1 { font-size: clamp(30px, 4.2vw, 48px); font-weight: 750; letter-spacing: -.045em; word-break: keep-all; }
 .reservation-hero .lead { margin-top: 8px; color: #d4e0ec; font-size: 16px; word-break: keep-all; }
@@ -177,9 +177,6 @@ dialog h2 { font-size: 24px; font-weight: 750; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .group-type { margin-inline: 0; margin-bottom: 0; padding: 0; border: 0; }
 .group-type legend { padding: 0; }
-.group-type .check { padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
-.group-type .check:has(:checked) { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
-.group-type .check:has([aria-invalid="true"]) { border-color: var(--danger); }
 .optional { font-weight: 400; color: var(--ink-3); }
 .field-hint { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
 .field-error, .form-error { font-size: 13px; color: var(--danger); }
@@ -209,7 +206,14 @@ dialog h2 { font-size: 24px; font-weight: 750; }
 /* ── 예약 양식 ── */
 dialog.booking-sheet { --sheet-inset: 26px; width: min(552px, calc(100vw - 24px)); padding: 24px var(--sheet-inset) 0; scroll-padding-bottom: 76px; }
 .booking-form, .booking-group { display: grid; gap: 14px; }
-.booking-group { gap: 10px; }
+.booking-group { gap: 12px; padding: 12px; border: 1px solid var(--line-2); border-radius: 14px; background: #f5f8fb; }
+.booking-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: var(--radius); background: #e6edf4; }
+.booking-choice { position: relative; display: block; cursor: pointer; }
+.booking-choice span { display: grid; place-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 8px; color: var(--ink-2); font-weight: 700; }
+.booking-choice:hover span { background: var(--brand-soft); }
+.booking-choice input:checked + span { background: var(--brand); color: var(--brand-ink); box-shadow: 0 1px 3px rgba(25, 40, 58, .18); }
+.booking-choice input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
+.booking-choice input[aria-invalid="true"] + span { border-color: var(--danger); }
 .booking-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
 .booking-heading .slot-line { margin: 0; }
 .booking-form :is(.note, .field, .group-type, .rules-box, .form-error) { margin-top: 0; }
@@ -275,7 +279,7 @@ dialog.booking-sheet { --sheet-inset: 26px; width: min(552px, calc(100vw - 24px)
   dialog.sheet { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding: 12px 16px 0; }
   dialog.booking-sheet { --sheet-inset: 16px; width: 100%; padding: 12px var(--sheet-inset) 0; }
   .booking-form { gap: 12px; }
-  .booking-heading { flex-direction: column; align-items: flex-start; padding-bottom: 12px; }
+  .booking-heading { padding-bottom: 12px; }
   .booking-sheet .booking-form .actions .primary { flex: 1.4; }
   .booking-sheet .done { padding-bottom: 0; }
   dialog.sheet::before { content: ""; display: block; width: 40px; height: 4px; margin: 0 auto 16px; border-radius: 2px; background: var(--line); }
@@ -291,11 +295,12 @@ dialog.booking-sheet { --sheet-inset: 26px; width: min(552px, calc(100vw - 24px)
 }
 
 @media (max-width: 560px) {
-  .reservation-hero { grid-template-columns: 1fr; }
-  .hero-copy { padding: 20px; }
+  .reservation-hero { position: relative; isolation: isolate; grid-template-columns: 1fr; min-height: 176px; }
+  .hero-copy { position: relative; z-index: 1; padding: 18px; background: linear-gradient(90deg, rgba(25, 40, 58, .98), rgba(25, 40, 58, .89) 48%, rgba(25, 40, 58, .25)); }
   .hero-copy::before { margin-bottom: 10px; }
   .reservation-hero .top-links { margin-top: 14px; }
-  .hero-media { height: clamp(108px, 32vw, 156px); }
+  .hero-media { position: absolute; inset: 0; }
+  .hero-media img { object-position: center 53%; }
   .hero-media::after { background: none; }
 }
 

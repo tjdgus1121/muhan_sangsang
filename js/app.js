@@ -235,8 +235,10 @@
     $('bookForm').reset();
     updateGroupFields();
     clearErrors();
-    $('bookDialog').showModal();
-    $('fGroupClass').focus();
+    const dialog = $('bookDialog');
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    $('fGroupClass').focus({ preventScroll: true });
   }
 
   function updateGroupFields() {
