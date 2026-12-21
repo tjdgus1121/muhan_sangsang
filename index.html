@@ -75,40 +75,39 @@
     <p class="note after-note" id="afterNote" hidden>방과후는 바로 확정되지 않습니다. 선생님이 승인하면 ‘승인됨’으로 바뀝니다.</p>
 
     <div id="groupFields">
-      <div class="field">
-        <label for="fGroupType">예약 구분</label>
-        <select id="fGroupType" name="groupType" required aria-describedby="eGroupType">
-          <option value="" selected disabled>반 또는 동아리를 골라 주세요</option>
-          <option value="class">반</option>
-          <option value="club">동아리</option>
-        </select>
+      <fieldset class="group-type" id="groupTypeField" aria-describedby="eGroupType">
+        <legend>예약 구분</legend>
+        <div class="field-row">
+          <label class="check"><input type="radio" id="fGroupClass" name="groupType" value="class" required> 반</label>
+          <label class="check"><input type="radio" name="groupType" value="club" required> 동아리</label>
+        </div>
         <p class="field-error" id="eGroupType"></p>
-      </div>
+      </fieldset>
       <div class="field" id="classField" hidden>
         <label for="fClass">학급</label>
         <select id="fClass" name="group" disabled required aria-describedby="eClass">
           <option value="" selected disabled>학급을 골라 주세요</option>
           <optgroup label="1학년">
-            <option>1학년 1반</option>
-            <option>1학년 2반</option>
-            <option>1학년 3반</option>
+            <option value="1학년 1반">1-1</option>
+            <option value="1학년 2반">1-2</option>
+            <option value="1학년 3반">1-3</option>
           </optgroup>
           <optgroup label="2학년">
-            <option>2학년 1반</option>
-            <option>2학년 2반</option>
-            <option>2학년 3반</option>
+            <option value="2학년 1반">2-1</option>
+            <option value="2학년 2반">2-2</option>
+            <option value="2학년 3반">2-3</option>
           </optgroup>
           <optgroup label="3학년">
-            <option>3학년 1반</option>
-            <option>3학년 2반</option>
-            <option>3학년 3반</option>
+            <option value="3학년 1반">3-1</option>
+            <option value="3학년 2반">3-2</option>
+            <option value="3학년 3반">3-3</option>
           </optgroup>
         </select>
         <p class="field-error" id="eClass"></p>
       </div>
       <div class="field" id="clubField" hidden>
         <label for="fClub">동아리 이름</label>
-        <input id="fClub" name="group" maxlength="20" autocomplete="off" disabled required aria-describedby="eClub">
+        <textarea id="fClub" name="group" rows="2" maxlength="20" autocomplete="off" disabled required aria-describedby="eClub"></textarea>
         <p class="field-error" id="eClub"></p>
       </div>
     </div>
